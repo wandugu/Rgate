@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import List, Optional, Tuple
 import copy
 from pathlib import Path
@@ -218,7 +219,11 @@ class MyModel(nn.Module):
         device = torch.device(f'cuda:{args.cuda}' if torch.cuda.is_available() else 'cpu')
         models_path = 'model'
 
-        encoder_t_path = f'{models_path}/transformers/{args.encoder_t}'
+        model_root = os.environ.get('MODEL_ROOT')
+        if args.encoder_t == 'bert-base-uncased' and model_root:
+            encoder_t_path = os.path.join(model_root, args.encoder_t)
+        else:
+            encoder_t_path = f'{models_path}/transformers/{args.encoder_t}'
         tokenizer = AutoTokenizer.from_pretrained(encoder_t_path)
         encoder_t = AutoModel.from_pretrained(encoder_t_path)
         config = AutoConfig.from_pretrained(encoder_t_path)
